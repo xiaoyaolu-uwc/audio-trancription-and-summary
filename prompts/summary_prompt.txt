@@ -1,0 +1,12 @@
+Summarize the cleaned interview transcript below.
+
+Focus on:
+- The most important themes and topics discussed
+- Specific insights, claims, or opinions expressed
+- Notable quotes or memorable statements (paraphrase if needed)
+- Any tensions, surprises, or unexpected points
+- Actionable takeaways or conclusions
+
+Be dense, faithful to the source, and easy to paste into Notion.
+Format the output in markdown with clear sections and bullet points.
+Do not pad with generic filler — every sentence should carry information.
