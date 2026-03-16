@@ -19,6 +19,9 @@ outputs/*/
 # macOS
 .DS_Store
 
+# Claude Code
+.claude/
+
 # Editor
 .vscode/
 .idea/
