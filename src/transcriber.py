@@ -6,18 +6,11 @@ Install: pip install faster-whisper
 """
 
 
-def transcribe(audio_path: str, model_name: str = "base") -> tuple:
+def load_model(model_name: str):
     """
-    Transcribe an audio file with faster-whisper.
-
-    Returns:
-        (raw_text, segments)
-        - raw_text: full transcript as a single string
-        - segments: list of {"start": float, "end": float, "text": str}
-
-    Raises:
-        ImportError if faster-whisper is not installed.
-        RuntimeError on transcription failure.
+    Load and return a WhisperModel instance.
+    Call this via a @st.cache_resource wrapper in app.py so the model
+    is loaded once and reused across pipeline runs.
     """
     try:
         from faster_whisper import WhisperModel
@@ -26,10 +19,23 @@ def transcribe(audio_path: str, model_name: str = "base") -> tuple:
             "faster-whisper is not installed.\n"
             "Fix: pip install faster-whisper"
         )
+    return WhisperModel(model_name, device="cpu", compute_type="int8")
 
-    # device="cpu", compute_type="int8" works on any machine without a GPU.
-    # On Apple Silicon you can try device="cpu" with compute_type="int8" or "float32".
-    model = WhisperModel(model_name, device="cpu", compute_type="int8")
+
+def transcribe(audio_path: str, model_name: str = "base", model=None) -> tuple:
+    """
+    Transcribe an audio file with faster-whisper.
+
+    Pass a pre-loaded model via the `model` parameter to avoid reloading
+    on every run (use load_model() + @st.cache_resource in app.py).
+
+    Returns:
+        (raw_text, segments)
+        - raw_text: full transcript as a single string
+        - segments: list of {"start": float, "end": float, "text": str}
+    """
+    if model is None:
+        model = load_model(model_name)
 
     segments_iter, _info = model.transcribe(audio_path, beam_size=5)
 

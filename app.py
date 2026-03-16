@@ -15,7 +15,17 @@ from dotenv import load_dotenv
 
 from src.llm import check_ollama, cleanup_transcript, summarize_transcript
 from src.output import save_outputs, to_plain_text
-from src.transcriber import transcribe
+from src.transcriber import load_model, transcribe
+
+
+@st.cache_resource(show_spinner="Loading Whisper model…")
+def get_whisper_model(model_name: str):
+    """
+    Load the Whisper model once and cache it for the lifetime of the app.
+    Keyed by model_name so switching models loads fresh but reuses the same
+    model across repeated pipeline runs.
+    """
+    return load_model(model_name)
 
 load_dotenv()
 
@@ -158,7 +168,8 @@ if st.button("Run Pipeline", type="primary", disabled=(uploaded is None)):
 
             # ── Step 1: Transcription ──────────────────────────────────────
             st.write(f"Transcribing with Whisper (`{whisper_model}`)…")
-            raw_transcript, segments = transcribe(tmp_path, whisper_model)
+            model = get_whisper_model(whisper_model)
+            raw_transcript, segments = transcribe(tmp_path, model=model)
             st.write(
                 f"Transcription complete: {len(segments)} segments, "
                 f"{len(raw_transcript):,} chars."
